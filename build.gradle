@@ -1,43 +1,58 @@
 plugins {
     id 'java'
-    id 'org.jetbrains.intellij' version '1.17.4'
+    id 'org.jetbrains.intellij.platform' version '2.20.1'
 }
 
-group 'com.sburlyaev.terminal.plugin'
-version '0.8.2'
-
-sourceCompatibility = 17
+group = 'com.sburlyaev.terminal.plugin'
+version = '0.8.2'
 
 repositories {
     mavenCentral()
+
+    intellijPlatform {
+        defaultRepositories()
+    }
 }
 
 dependencies {
-    testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter', version: '5.11.4'
+    intellijPlatform {
+        intellijIdea('2026.3')
+    }
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.14.5'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-intellij {
-    version = 'IC-2023.1'
-    updateSinceUntilBuild = false
+intellijPlatform {
+    pluginConfiguration {
+        description = """
+            adds a Terminal icon to the IDE toolbar and context menu which opens project directories in your favorite terminal.
+            <br>
+            <br>By default, it uses OS native terminal:
+            <br>Windows - Command Prompt (cmd)
+            <br>Linux - gnome-terminal / konsole
+            <br>macOS - Terminal.app
+            <br>
+            <br>If you want to use another terminal instead - you can!
+            <br>Just specify your favorite one in the <strong>IDE Settings / Preferences</strong>.
+            <br><i>*Alacritty, Cmder, ConEmu, Ghostty, GitBash, Hyper, iTerm, kitty, PowerShell, RXVT, Terminator, WSL are also supported.</i>
+            <br>
+            <br>Since <strong>version 0.4</strong>, it is available to specify a custom command with \${project.dir} placeholder,
+            which will be replaced at runtime with the actual project directory.
+        """.stripIndent().trim()
+
+        changeNotes = """
+            <li>Replaces removed SwingX API with IntelliJ platform API</li>
+        """.stripIndent().trim()
+    }
+
+    pluginVerification {
+        ides {
+            recommended()
+        }
+    }
 }
 
-patchPluginXml {
-    pluginDescription = """
-      adds a Terminal icon to the IDE toolbar and context menu which opens project directories in your favorite terminal.
-      <br>
-      <br>By default, it uses OS native terminal:
-      <br>Windows - Command Prompt (cmd)
-      <br>Linux - gnome-terminal / konsole
-      <br>macOS - Terminal.app
-      <br>
-      <br>If you want to use another terminal instead - you can!
-      <br>Just specify your favorite one in the <strong>IDE Settings / Preferences</strong>.
-      <br><i>*Alacritty, Cmder, ConEmu, Ghostty, GitBash, Hyper, iTerm, kitty, PowerShell, RXVT, Terminator, WSL are also supported.</i>
-      <br>
-      <br>Since <strong>version 0.4</strong>, it is available to specify a custom command with \${project.dir} placeholder,
-      which will be replaced at runtime with the actual project directory.
-  """
-    changeNotes = """
-    <li>Adds support for Ghostty</li>
-  """
+tasks.named('test', Test) {
+    useJUnitPlatform()
 }
