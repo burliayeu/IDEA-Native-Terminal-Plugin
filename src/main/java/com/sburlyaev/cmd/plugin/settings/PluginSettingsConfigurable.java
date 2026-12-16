@@ -6,11 +6,11 @@ import com.intellij.openapi.options.Configurable;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.project.ProjectManager;
 import com.intellij.openapi.ui.Messages;
+import com.intellij.openapi.util.SystemInfo;
+import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.openapi.vfs.VirtualFileManager;
 import com.sburlyaev.cmd.plugin.model.Terminal;
-import org.apache.http.util.TextUtils;
-import org.jdesktop.swingx.util.OS;
 import org.jetbrains.annotations.Nls;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,7 +29,7 @@ public class PluginSettingsConfigurable implements Configurable {
 
     public PluginSettingsConfigurable() {
         // Set 'chooseFolders' depend on OS, because macOS application represents a directory.
-        terminalChooserDescriptor = new FileChooserDescriptor(true, OS.isMacOSX(), false, false, false, false);
+        terminalChooserDescriptor = new FileChooserDescriptor(true, SystemInfo.isMac, false, false, false, false);
 
         Project[] openProjects = ProjectManager.getInstance().getOpenProjects();
         if (openProjects.length > 0) {
@@ -45,7 +45,7 @@ public class PluginSettingsConfigurable implements Configurable {
         if (pluginSettings.getState() != null) {
             favoriteTerminal = pluginSettings.getState().getFavoriteTerminal();
         }
-        if (!TextUtils.isEmpty(favoriteTerminal)) {
+        if (StringUtil.isNotEmpty(favoriteTerminal)) {
             selectedTerminal = VirtualFileManager.getInstance().findFileByUrl(getFileUrl(favoriteTerminal));
         }
 
